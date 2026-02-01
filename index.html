@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://use.typekit.net/vjq3fgl.css">
+<style>
+/* --- BASE & DESKTOP --- */
+body { margin: 0; padding: 0; background-color: white; font-family: "noto-sans", sans-serif; overflow-x: hidden; }
+
+#myDIV {
+  width: 100vw; height: 100vh; position: fixed;
+  text-align: center; padding-top: 15vh; z-index: 1;
+}
+
+#hideBtn {
+  font-family: "deseo-medium", sans-serif; color: transparent;
+  -webkit-text-stroke: 0.07vw rgb(255, 0, 0); font-size: 23vw; cursor: pointer;
+}
+
+.fixed-text, .fixed-text2  { position: fixed; font-size: 0.833vw; font-style: italic; z-index: 1000; pointer-events: none; }
+.fixed-text { top: 2.6vw; left: 2.6vw; }
+.fixed-text2 { bottom: 2.6vw; right: 2.6vw; }
+
+#outer-circle {
+  position: fixed; top: 3.66vw; right: 3.66vw; width: 15vw; height: 15vw;
+  border: 0.07vw solid black; border-radius: 50%; display: flex;
+  box-shadow: 0 0.366vw 0.366vw rgba(0.1,0.1,0.1,0.2);
+  align-items: center; justify-content: center; z-index: 2000; background: white;
+}
+.inner-circle { width: 13vw; height: 13vw; border: 0.07vw solid black; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+textarea { width: 80%; height: 60%; border: none; outline: none; resize: none; background: transparent; text-align: center; font-size: 0.833vw; }
+
+.submit {
+  width: 5vw; height: 5vw; background: url('submit.png') no-repeat center/contain;
+  border: none; cursor: pointer; position: absolute; top: 10vw; right: 1vw;
+}
+
+.fixed-text3 img {
+  position: fixed; top: 2.6vw; right: 5vw; width: 16vw; z-index: 10001;
+  padding: 0.36vw 0.73vw; cursor: pointer;
+}
+
+#overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(5px);
+  display: none; z-index: 10000;
+}
+
+.modal-container {
+  position: absolute; background: white; width: 35vw; max-height: 28vw;
+  display: none; z-index: 10005; box-shadow: 0 0.732vw 2.928vw rgba(0,0,0,0.5); 
+  border: 1px solid black; overflow-y: auto; pointer-events: all; 
+}
+
+.modal-content { display: flex; width: 100%; height: 100%; }
+.modal { flex: 1; padding: 1.5vw; overflow-y: auto; text-align: left; background: white; font-size: 0.9vw; }
+.modal video { width: 100%; height: auto; margin-top: 10px; }
+
+.close-x {
+  position: absolute; top: 10px; right: 15px; color: black;
+  font-size: 30px; cursor: pointer; z-index: 11000; display: none; 
+}
+
+#images img { 
+  position: absolute; display: none; width: 7vw; cursor: pointer; z-index: 5; 
+  transition: width 0.4s ease; 
+}
+
+.scaled-thumb { width: 25vw !important; z-index: 10002 !important; }
+
+#output { 
+  position: fixed; bottom: 7vw; left: 2.6vw; width: 95vw; max-height: 15vw; 
+  overflow-y: auto; z-index: 1000; font-size: 0.833vw;
+}
+
+/* --- MOBILE ADAPTATION (Max width 768px) --- */
+@media only screen and (max-width: 768px) {
+  #hideBtn { font-size: 25vw; -webkit-text-stroke: 0.3vw black; }
+  
+  .fixed-text, .fixed-text2 { font-size: 14px; padding: 10px; }
+  
+  #outer-circle { 
+    top: auto; bottom: 20px; right: 20px; 
+    width: 80px; height: 80px; border-width: 1px;
+  }
+  .inner-circle { width: 70px; height: 70px; border-width: 1px; }
+  textarea { font-size: 12px; }
+  .submit { width: 30px; height: 30px; top: 50px; right: 5px; }
+
+  .fixed-text3 img { width: 120px; top: 15px; right: 15px; }
+
+  #images img { 
+    position: static !important; /* Rimuove il posizionamento assoluto sparsa */
+    width: 28% !important; 
+    margin: 2.5%; 
+    display: none; /* Sarà rimpiazzato da inline-block via JS o display flex */
+  }
+  
+  #images {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    padding-top: 35vh; position: relative; z-index: 10;
+  }
+
+  .modal-container { 
+    width: 85vw !important; 
+    max-height: 70vh !important; 
+    left: 7.5vw !important; 
+    top: 15vh !important; 
+  }
+  
+  .modal { font-size: 16px; padding: 20px; }
+  
+  #output { font-size: 14px; bottom: 80px; max-height: 25vh; }
+  
+  #clearOutput img { width: 40px !important; }
+
+  .scaled-thumb { width: 40vw !important; }
+}
+
+.fa-text { font-family: "noto-sans-arabic", sans-serif; }
+</style>
+</head>
+<body>
+
+<div id="overlay"></div>
+<div id="close-x" class="close-x">&times;</div>
+
+<div id="myDIV"><a id="hideBtn">NOTES</a></div>
+
+<div class="fixed-text">notes</div>
+<div class="fixed-text2">*source: mainly my roommates</div>
+<div class="fixed-text3">
+    <img src="write.png" alt="Annotazioni">
+</div>
+
+<form id="outer-circle">
+  <div class="inner-circle">
+    <textarea id="textinput" placeholder="..."></textarea>
+    <input type="submit" value="" class="submit">
+  </div>
+</form>
+
+<div id="output"></div>
+<button id="clearOutput" style="position:fixed; bottom:2.6vw; left:2.6vw; z-index:2001; background:none; border:none; cursor:pointer;">
+    <img src="clear.png" alt="Clear" style="width:4vw;">
+</button>
+
+<div id="images">
+  <img src="koskhol.jpeg" style="top:8vw; left:7vw;" onclick="openModal('m-k', this)">
+  <div id="m-k" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">کصخل</span> -> KOSKHOL<br>by Erphaneh & Sara<br><br> idiot <br>It is a persian vulgar way (street language) of saying idiot. It litteraly means crazy pussy. I don’t know why we use the word pussy in everything but it must have 10000 year old root cause.<br><br>-Could there be a bigger koskhol than you? <br>-stop your koskhol bazi (fooling around) and get your ass over here!</p>
+    </div></div>
+  </div>
+
+  <img src="naiman.jpeg" style="top:10vw; left:15vw;" onclick="openModal('m-n', this)">
+  <div id="m-n" class="modal-container">
+    <div class="modal-content"><div class="modal">
+       <p><span class="fa-text">نعيماً</span> -> NA’IMAN<br>by Ameer<br><br>lit. “bliss”, is an arabic expression used as a compliment/congratulation to someone who recently had a haircut or just had a shower.</p>
+    </div></div>
+  </div>
+
+  <img src="baciarsiigomiti.jpeg" style="top:15vw; left:7vw;" onclick="openModal('m-b', this)">
+  <div id="m-b" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p>BACIARSI I GOMITI<br>by me<br><br>(to kiss one’s elbows) <br>Is an Italian idiom meaning to be extremely lucky or thrilled by something incredibly fortunate happening, something so rare you’d do the impossible act of kissing your own elbow in sheer joy. It signifies overwhelming happiness about an unexpected, wonderful event.<br><br>-If I get that promotion, I’ll kiss my elbows!</p>
+    </div></div>
+  </div>
+
+  <img src="Isrif.jpeg" style="top: 18.08vw; left:23vw;" onclick="openModal('m-i', this)">
+  <div id="m-i" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">إصرف ما في الجيب يأتيك ما في الغيب</span> -> ISRIF MA FI AL-JAYB, YA'TI MA FI AL-GHAYB<br>by Ameer<br><br>Spend and God will send. An Arab proverb that invites one not to be stingy or overly anxious about future finances, trusting that one’s needs will be met.</p>
+    </div></div>
+  </div>
+
+  <img src="salirò.jpeg" style="top:20vw; left:15vw;" onclick="openModal('m-s', this)">
+  <div id="m-s" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p>SALIRÒ<br>Daniele Silvestri, 2002<br><br></p>
+        <video controls><source src="videosalirò2.mp4" type="video/mp4"></video>
+    </div></div>
+  </div>
+
+  <img src="googoosh.jpeg" style="top:28.5vw; left:21vw;" onclick="openModal('m-g', this)">
+  <div id="m-g" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">نیمه گمشده من</span> -> NIMEYE GOMSHODEYE MAN<br>Googoosh, 1989<br><br></p>
+        <video controls><source src="googoosh.mp4" type="video/mp4"></video>
+    </div></div>
+  </div>
+
+  <img src="divaneh.jpeg" style="top:28.5vw; left:13vw;" onclick="openModal('m-d', this)">
+  <div id="m-d" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">دیوانه</span> -> DIVANEH<br>Damahi, 2019<br><br></p>
+        <video controls><source src="divaneh.mp4" type="video/mp4"></video>
+        <p><br>I fear that in this sleeping, lucky country... (testo troncato per brevità)</p>
+    </div></div>
+  </div>
+
+  <img src="shab.jpeg" style="top:10vw; left:23vw;" onclick="openModal('m-h', this)">
+  <div id="m-h" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">شب</span> -> SHAB<br>Faramarz Aslani, 2008<br><br></p>
+        <video controls><source src="shab.mp4" type="video/mp4"></video>
+    </div></div>
+  </div>
+
+  <img src="bademjan.jpeg" style="top:6vw; left:31vw;" onclick="openModal('m-j', this)">
+  <div id="m-j" class="modal-container">
+    <div class="modal-content"><div class="modal">
+        <p><span class="fa-text">کشک و بادمجان</span> -> KASHK-E BADEMJAN<br>by Sara<br><br>(for two people) Ingredient: 2 eggplants... (testo troncato per brevità)</p>
+    </div></div>
+  </div>
+</div>
+
+<script>
+const hideBtn = document.getElementById("hideBtn");
+const thumbs = document.querySelectorAll("#images img");
+const overlay = document.getElementById("overlay");
+const closeX = document.getElementById("close-x");
+const form = document.getElementById('outer-circle');
+const textarea = document.getElementById('textinput');
+const output = document.getElementById('output');
+
+let activeModal = null;
+let activeThumb = null;
+let highestZ = 10001;
+
+hideBtn.addEventListener("click", () => {
+  const isMobile = window.innerWidth <= 768;
+  thumbs.forEach(img => {
+    img.style.display = isMobile ? 'inline-block' : 'block';
+  });
+  hideBtn.classList.add("active"); 
+});
+
+window.openModal = function(id, thumbElement) {
+  if(activeModal) {
+    activeModal.style.display = 'none';
+    activeModal.querySelectorAll('video').forEach(v => v.pause());
+  }
+  if(activeThumb) activeThumb.classList.remove('scaled-thumb');
+
+  thumbElement.classList.add('scaled-thumb');
+  activeThumb = thumbElement;
+
+  const modal = document.getElementById(id);
+  const isMobile = window.innerWidth <= 768;
+  
+  setTimeout(() => {
+    if (!isMobile) {
+        const rect = thumbElement.getBoundingClientRect(); 
+        const offset = window.innerWidth * 0.02;
+        const modalWidth = window.innerWidth * 0.25;
+        let finalLeft = rect.right + offset;
+        if (finalLeft + modalWidth > window.innerWidth) {
+          finalLeft = rect.left - modalWidth - offset;
+        }
+        modal.style.top = (rect.top + window.scrollY) + "px"; 
+        modal.style.left = finalLeft + "px";
+    } else {
+        // Su mobile il CSS gestisce la posizione centrata
+        modal.style.top = "15vh";
+        modal.style.left = "7.5vw";
+    }
+
+    modal.insertBefore(closeX, modal.firstChild);
+    highestZ++;
+    modal.style.zIndex = highestZ;
+    modal.style.display = 'block';
+    overlay.style.display = 'block';
+    closeX.style.display = 'block';
+    activeModal = modal;
+  }, 400);
+};
+
+function closeAll() {
+  if (activeModal) {
+    activeModal.querySelectorAll('video').forEach(v => v.pause());
+    activeModal.style.display = 'none';
+  }
+  if (activeThumb) activeThumb.classList.remove('scaled-thumb');
+  overlay.style.display = 'none';
+  closeX.style.display = 'none';
+  activeModal = null;
+  activeThumb = null;
+}
+
+overlay.addEventListener('click', closeAll);
+closeX.addEventListener('click', closeAll);
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const val = textarea.value.trim();
+  if (!val) return;
+  const p = document.createElement('p');
+  p.textContent = val;
+  p.style.borderLeft = "1px solid black";
+  p.style.paddingLeft = "10px";
+  output.appendChild(p);
+  output.scrollTop = output.scrollHeight; 
+  textarea.value = '';
+});
+
+document.getElementById('clearOutput').addEventListener('click', () => {
+  output.innerHTML = '';
+});
+</script>
+
+</body>
+</html>
